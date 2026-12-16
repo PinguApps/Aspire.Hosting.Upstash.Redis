@@ -53,6 +53,13 @@
   "packageRules": [
     {
       "matchPackageNames": [
+        "Microsoft.CodeAnalysis.CSharp"
+      ],
+      "allowedVersions": "<5.13.0",
+      "description": "Analyzer Roslyn reference must not exceed the compiler in the pinned .NET SDK (CS9057)."
+    },
+    {
+      "matchPackageNames": [
         "/^Aspire(?:\\.|$)/i"
       ],
       "enabled": false
