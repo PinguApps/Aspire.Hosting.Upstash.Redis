@@ -1,7 +1,7 @@
 name: Auto Labeller
 
 on:
-  pull_request_target:
+  pull_request:
     types:
       - opened
       - edited
@@ -9,12 +9,56 @@ on:
 jobs:
   labelling:
     name: Labelling
+    # After resolving conflicts, edit the PR to refresh labels. Label forks manually.
+    # contains ignores case. Unchecked boxes must run to remove managed labels.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.type == 'User' &&
+      github.event.sender.type == 'User' &&
+      github.actor != 'dependabot[bot]' &&
+      (
+          contains(github.event.pull_request.body, '- [x] `feature`') ||
+          contains(github.event.pull_request.body, '- [x]`feature`') ||
+          contains(github.event.pull_request.body, '- [ ] `feature`') ||
+          contains(github.event.pull_request.body, '- [ ]`feature`') ||
+          contains(github.event.pull_request.body, '- [x] `bug`') ||
+          contains(github.event.pull_request.body, '- [x]`bug`') ||
+          contains(github.event.pull_request.body, '- [ ] `bug`') ||
+          contains(github.event.pull_request.body, '- [ ]`bug`') ||
+          contains(github.event.pull_request.body, '- [x] `docs`') ||
+          contains(github.event.pull_request.body, '- [x]`docs`') ||
+          contains(github.event.pull_request.body, '- [ ] `docs`') ||
+          contains(github.event.pull_request.body, '- [ ]`docs`') ||
+          contains(github.event.pull_request.body, '- [x] `security`') ||
+          contains(github.event.pull_request.body, '- [x]`security`') ||
+          contains(github.event.pull_request.body, '- [ ] `security`') ||
+          contains(github.event.pull_request.body, '- [ ]`security`') ||
+          contains(github.event.pull_request.body, '- [x] `dependencies`') ||
+          contains(github.event.pull_request.body, '- [x]`dependencies`') ||
+          contains(github.event.pull_request.body, '- [ ] `dependencies`') ||
+          contains(github.event.pull_request.body, '- [ ]`dependencies`') ||
+          contains(github.event.pull_request.body, '- [x] `meta`') ||
+          contains(github.event.pull_request.body, '- [x]`meta`') ||
+          contains(github.event.pull_request.body, '- [ ] `meta`') ||
+          contains(github.event.pull_request.body, '- [ ]`meta`') ||
+          contains(github.event.pull_request.body, '- [x] `patch`') ||
+          contains(github.event.pull_request.body, '- [x]`patch`') ||
+          contains(github.event.pull_request.body, '- [ ] `patch`') ||
+          contains(github.event.pull_request.body, '- [ ]`patch`') ||
+          contains(github.event.pull_request.body, '- [x] `minor`') ||
+          contains(github.event.pull_request.body, '- [x]`minor`') ||
+          contains(github.event.pull_request.body, '- [ ] `minor`') ||
+          contains(github.event.pull_request.body, '- [ ]`minor`') ||
+          contains(github.event.pull_request.body, '- [x] `major`') ||
+          contains(github.event.pull_request.body, '- [x]`major`') ||
+          contains(github.event.pull_request.body, '- [ ] `major`') ||
+          contains(github.event.pull_request.body, '- [ ]`major`')
+      )
     runs-on: blacksmith-2vcpu-ubuntu-2404
     permissions:
-      contents: read
       pull-requests: write
     steps:
       - uses: harupy/auto-labeling@937d558e37285af6ca5c5813a826cf6f0d66bf0f # master
         with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          label-pattern: '- \[(.*?)\] ?`(.+?)`' # matches '- [x] `label`'
+          github-token: ${{ github.token }}
+          label-pattern: '- \[([ xX])\] ?`(feature|bug|docs|security|dependencies|meta|patch|minor|major)`'
